@@ -1,0 +1,14 @@
+@"
+fastapi
+uvicorn
+psycopg2-binary
+pandas
+neo4j
+sentence-transformers
+faiss-cpu
+chromadb
+langchain
+langgraph
+langchain-community
+python-dotenv
+"@ | Set-Content requirements.txt
