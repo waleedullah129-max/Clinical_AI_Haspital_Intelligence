@@ -4,228 +4,246 @@ import streamlit as st
 st.set_page_config(
     page_title="Clinical AI Platform",
     page_icon="🏥",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
+
+# ---------------- CUSTOM DESIGN ----------------
 
 st.markdown("""
 <style>
 .stApp {
-    background-color: #0b1120;
+    background: #0b1120;
     color: #f1f5f9;
+}
+[data-testid="stSidebar"] {
+    background: #111c30;
+    border-right: 1px solid #26354d;
 }
 .block-container {
     padding-top: 2rem;
-    padding-bottom: 2rem;
 }
-.main-title {
-    font-size: 38px;
-    font-weight: 800;
-    color: #ffffff;
+h1, h2, h3 {
+    color: #ffffff !important;
 }
-.subtitle {
-    font-size: 18px;
-    color: #94a3b8;
-    margin-bottom: 25px;
+p, label {
+    color: #cbd5e1;
 }
-.section-title {
-    font-size: 25px;
-    font-weight: 700;
-    color: #ffffff;
-    margin-top: 28px;
-    margin-bottom: 18px;
-}
-.status-card, .metric-card, .module-card {
+div[data-testid="stMetric"] {
     background: #151f32;
     border: 1px solid #26354d;
+    padding: 18px;
     border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 12px;
 }
-.status-label {
-    color: #94a3b8;
-    font-size: 14px;
-}
-.status-value {
-    color: #4ade80;
-    font-size: 17px;
-    font-weight: 700;
-    margin-top: 7px;
-}
-.metric-value {
+div[data-testid="stMetricValue"] {
     color: #ffffff;
-    font-size: 32px;
-    font-weight: 800;
 }
-.metric-label {
-    color: #94a3b8;
-    font-size: 13px;
-    margin-top: 5px;
-    text-transform: uppercase;
-}
-.module-title {
-    color: #ffffff;
-    font-size: 19px;
-    font-weight: 700;
-    margin-bottom: 10px;
-}
-.module-text {
-    color: #aab8cc;
-    font-size: 14px;
-    line-height: 1.6;
-}
-.disclaimer {
-    background: #17243a;
-    border-left: 4px solid #38bdf8;
-    padding: 13px;
-    border-radius: 6px;
-    color: #cbd5e1;
-    margin-top: 15px;
+.stButton button {
+    border-radius: 8px;
 }
 .footer {
     text-align: center;
     color: #64748b;
     padding: 25px;
-    margin-top: 30px;
     border-top: 1px solid #26354d;
+    margin-top: 35px;
 }
 </style>
 """, unsafe_allow_html=True)
 
-# Header
-st.markdown(
-    '<div class="main-title">🏥 Clinical AI Platform</div>',
-    unsafe_allow_html=True
-)
-st.markdown(
-    '<div class="subtitle">Hospital Intelligence & Clinical Decision Support System</div>',
-    unsafe_allow_html=True
-)
+# ---------------- SIDEBAR NAVIGATION ----------------
 
-# System Status
-st.markdown('<div class="section-title">System Status</div>', unsafe_allow_html=True)
+with st.sidebar:
+    st.markdown("# 🏥 Clinical AI")
+    st.caption("HOSPITAL INTELLIGENCE SYSTEM")
+    st.divider()
 
-s1, s2, s3 = st.columns(3)
+    st.markdown("### NAVIGATION")
 
-with s1:
-    st.markdown("""
-    <div class="status-card">
-        <div class="status-label">Database</div>
-        <div class="status-value">● Connected (Demo)</div>
-    </div>
-    """, unsafe_allow_html=True)
+    page = st.radio(
+        "Select Module",
+        [
+            "Dashboard",
+            "Patient Records",
+            "Patient Risk Prediction",
+            "Medication Safety",
+            "Clinical Copilot",
+            "Knowledge Graph",
+            "Alert Center",
+            "System Status"
+        ],
+        label_visibility="collapsed"
+    )
 
-with s2:
-    st.markdown("""
-    <div class="status-card">
-        <div class="status-label">Risk Engine</div>
-        <div class="status-value">● Ready (Demo)</div>
-    </div>
-    """, unsafe_allow_html=True)
+    st.divider()
+    st.markdown("**System Status**")
+    st.success("Clinical UI Active")
+    st.caption("Research & Educational Prototype")
+    st.caption("Not for diagnosis or treatment")
 
-with s3:
-    st.markdown("""
-    <div class="status-card">
-        <div class="status-label">API</div>
-        <div class="status-value">● UI Active</div>
-    </div>
-    """, unsafe_allow_html=True)
+# ---------------- HEADER ----------------
 
-st.markdown("""
-<div class="disclaimer">
-Research / educational prototype. Not intended for diagnosis or treatment.
-</div>
-""", unsafe_allow_html=True)
+st.title("🏥 Clinical AI Platform")
+st.caption("Hospital Intelligence & Clinical Decision Support System")
 
-# Hospital Dashboard
-st.markdown(
-    '<div class="section-title">Hospital Intelligence Dashboard</div>',
-    unsafe_allow_html=True
+st.info(
+    "Research / educational prototype. "
+    "Not intended for diagnosis or treatment."
 )
 
-metrics = [
-    ("100", "TOTAL PATIENTS"),
-    ("275", "TOTAL ADMISSIONS"),
-    ("107,727", "LAB EVENTS"),
-    ("140", "ICU STAYS")
-]
+# ---------------- DASHBOARD ----------------
 
-cols = st.columns(4)
+if page == "Dashboard":
 
-for col, (value, label) in zip(cols, metrics):
-    with col:
-        st.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-value">{value}</div>
-            <div class="metric-label">{label}</div>
-        </div>
-        """, unsafe_allow_html=True)
+    st.header("Hospital Intelligence Dashboard")
 
-# Clinical Data Coverage
-st.markdown(
-    '<div class="section-title">Clinical Data Coverage</div>',
-    unsafe_allow_html=True
-)
+    c1, c2, c3, c4 = st.columns(4)
 
-coverage = [
-    ("108", "Synthea Patients"),
-    ("3,517", "Conditions"),
-    ("3,850", "Medications"),
-    ("105", "Allergies")
-]
+    c1.metric("Total Patients", "100")
+    c2.metric("Total Admissions", "275")
+    c3.metric("Lab Events", "107,727")
+    c4.metric("ICU Stays", "140")
 
-cols = st.columns(4)
+    st.header("Clinical Data Coverage")
 
-for col, (value, label) in zip(cols, coverage):
-    with col:
-        st.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-value">{value}</div>
-            <div class="metric-label">{label}</div>
-        </div>
-        """, unsafe_allow_html=True)
+    c1, c2, c3, c4 = st.columns(4)
 
-# Modules
-st.markdown(
-    '<div class="section-title">AI Platform Modules</div>',
-    unsafe_allow_html=True
-)
+    c1.metric("Synthea Patients", "108")
+    c2.metric("Conditions", "3,517")
+    c3.metric("Medications", "3,850")
+    c4.metric("Allergies", "105")
 
-c1, c2, c3 = st.columns(3)
+    st.header("AI Platform Modules")
 
-with c1:
-    st.markdown("""
-    <div class="module-card">
-        <div class="module-title">🧠 Patient Risk Prediction</div>
-        <div class="module-text">
-        AI-assisted risk stratification using patient demographic
-        and clinical features.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    c1, c2, c3 = st.columns(3)
 
-with c2:
-    st.markdown("""
-    <div class="module-card">
-        <div class="module-title">💊 Medication Safety</div>
-        <div class="module-text">
-        Review medication history, allergies, and potential
-        safety signals.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    with c1:
+        st.subheader("🧠 Patient Risk Prediction")
+        st.write("AI-assisted patient risk stratification.")
 
-with c3:
-    st.markdown("""
-    <div class="module-card">
-        <div class="module-title">🤖 Clinical Copilot</div>
-        <div class="module-text">
-        AI-assisted clinical information and patient-record
-        summarization.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    with c2:
+        st.subheader("💊 Medication Safety")
+        st.write("Review medications and allergy information.")
 
-# Footer
+    with c3:
+        st.subheader("🤖 Clinical Copilot")
+        st.write("AI-assisted clinical information and summaries.")
+
+# ---------------- PATIENT RECORDS ----------------
+
+elif page == "Patient Records":
+
+    st.header("👥 Patient Records")
+    st.write("Search for a patient using their Patient ID.")
+
+    with st.form("patient_search"):
+        patient_id = st.text_input(
+            "Patient ID",
+            placeholder="Enter Patient ID, e.g. P1000"
+        )
+        search = st.form_submit_button("Search Patient")
+
+    if search:
+        if patient_id.strip():
+            st.warning(
+                "Patient search interface is ready. "
+                "Database retrieval still needs to be connected."
+            )
+        else:
+            st.error("Please enter a Patient ID.")
+
+    st.info(
+        "Patient records will appear here after connecting "
+        "the patient database query."
+    )
+
+# ---------------- RISK PREDICTION ----------------
+
+elif page == "Patient Risk Prediction":
+
+    st.header("🧠 Patient Risk Prediction")
+    st.write("Clinical risk prediction module.")
+
+    patient_id = st.text_input("Enter Patient ID")
+
+    if st.button("Run Risk Assessment"):
+        st.warning(
+            "Risk prediction interface is ready. "
+            "The existing risk engine endpoint must be connected "
+            "before running an assessment."
+        )
+
+# ---------------- MEDICATION SAFETY ----------------
+
+elif page == "Medication Safety":
+
+    st.header("💊 Medication Safety")
+    st.write("Medication history, allergy information and safety signals.")
+
+    patient_id = st.text_input("Enter Patient ID", key="med_patient")
+
+    if st.button("Review Medication Safety"):
+        st.warning(
+            "Connect the existing medication safety module "
+            "to display patient-specific results."
+        )
+
+# ---------------- CLINICAL COPILOT ----------------
+
+elif page == "Clinical Copilot":
+
+    st.header("🤖 Clinical Copilot")
+    st.write("Clinical information and patient-record summarization.")
+
+    question = st.text_area(
+        "Enter your question",
+        placeholder="Ask a question about the available demo data..."
+    )
+
+    if st.button("Submit Question"):
+        st.info(
+            "Copilot interface is ready. "
+            "Connect your existing copilot backend to generate answers."
+        )
+
+# ---------------- KNOWLEDGE GRAPH ----------------
+
+elif page == "Knowledge Graph":
+
+    st.header("🕸️ Knowledge Graph")
+    st.write("Explore relationships between clinical entities.")
+
+    st.info("Connect the existing knowledge graph module to display its data.")
+
+# ---------------- ALERT CENTER ----------------
+
+elif page == "Alert Center":
+
+    st.header("🔔 Alert Center")
+    st.write("Clinical alerts and safety notifications.")
+
+    st.info("Connect your existing alert center module to display alerts.")
+
+# ---------------- SYSTEM STATUS ----------------
+
+elif page == "System Status":
+
+    st.header("⚙️ System Status")
+
+    st.write("Clinical UI")
+    st.success("Active")
+
+    st.write("Backend")
+    st.info("Check backend connection separately.")
+
+    st.write("Database")
+    st.info("Check database connection separately.")
+
+    st.write("Risk Engine")
+    st.info("Check risk engine endpoint separately.")
+
+# ---------------- FOOTER ----------------
+
 st.markdown("""
 <div class="footer">
 Clinical AI Platform • Hospital Intelligence System<br>
