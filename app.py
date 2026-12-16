@@ -7,7 +7,18 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+from sqlalchemy import text
+from database import engine
 
+try:
+    with engine.connect() as conn:
+        result = conn.execute(text("SELECT version()"))
+        st.success("Neon PostgreSQL Connected Successfully!")
+        st.write(result.scalar())
+
+except Exception as e:
+    st.error("Database connection failed")
+    st.code(str(e))
 # ---------------- CUSTOM DESIGN ----------------
 
 st.markdown("""
