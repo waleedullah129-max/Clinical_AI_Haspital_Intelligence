@@ -11,17 +11,13 @@ with engine.connect() as conn:
     print("Server address:", addr)
     print("Port:", port)
 
-    result = conn.execute(text("""
-        SELECT table_schema, table_name
-        FROM information_schema.tables
-        WHERE table_name = 'patient_risk_scores'
-    """))
+    result = conn.execute(text("SELECT table_schema, table_name FROM information_schema.tables WHERE table_name = 'patient_risk_scores'"))
 
     rows = result.fetchall()
 
     if rows:
-        print("\nTable MILI:")
+        print("Table MILI:")
         for row in rows:
             print(" - Schema:", row[0], "| Table:", row[1])
     else:
-        print("\nTable NAHI MILI is database mein!")
+        print("Table NAHI MILI is database mein!")
