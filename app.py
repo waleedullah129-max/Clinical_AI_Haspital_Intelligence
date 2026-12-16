@@ -129,70 +129,132 @@ if page == "Dashboard":
         st.subheader("🤖 Clinical Copilot")
         st.write("AI-assisted clinical information and summaries.")
 
-# ---------------- PATIENT RECORDS ----------------
+# ---------------- PATIENT RECORDS ---------------
 
-
+   
 elif page == "Patient Records":
 
-    from sqlalchemy import text
-    from sqlalchemy.exc import SQLAlchemyError
-    from database import engine
-
-    st.header("👥 Patient Records")
-    st.write("Search patient using the Synthea Patient ID.")
-
-    patient_id = st.text_input(
-        "Patient ID",
-        placeholder="Enter full UUID Patient ID"
+    from risk_engine import (
+        list_patient_ids,
+        get_patient_record,
+        predict_risk_for_patient
     )
 
-    if st.button("🔍 Search Patient"):
+    st.header("👥 Patient Records")
+    st.write("Search a demo patient and view available clinical data.")
 
-        if not patient_id.strip():
-            st.warning("Please enter a Patient ID.")
+    try:
+        with st.spinner("Loading patient IDs..."):
+            patient_ids = list_patient_ids()
+
+        if not patient_ids:
+            st.warning(
+                "No patient IDs found. Check database connection "
+                "and Synthea patient records."
+            )
 
         else:
-            query = text("""
-                SELECT "Id", "FIRST", "LAST", "GENDER", "BIRTHDATE"
-                FROM synthea_patients
-                WHERE "Id" = :patient_id
-            """)
+            st.success(f"{len(patient_ids)} patient IDs available.")
 
-            try:
-                with engine.connect() as conn:
-                    result = conn.execute(
-                        query,
-                        {"patient_id": patient_id.strip()}
-                    )
-                    patient = result.fetchone()
+            search_id = st.text_input(
+                "Enter Patient UUID",
+                placeholder="Paste the complete patient ID"
+            )
 
-                if patient:
-                    patient_data = dict(patient._mapping)
+            selected_id = None
 
-                    st.success("Patient found successfully!")
+            if search_id.strip():
+                selected_id = search_id.strip()
+
+            else:
+                selected_id = st.selectbox(
+                    "Or select a patient",
+                    options=patient_ids
+                )
+
+            if st.button("🔍 Search Patient", type="primary"):
+
+                with st.spinner("Retrieving patient information..."):
+                    patient = get_patient_record(selected_id)
+
+                if patient is None:
+                    st.error("Patient not found.")
+
+                else:
+                    st.success("Patient record found!")
 
                     st.subheader("Patient Information")
 
-                    st.write("Patient ID:", patient_data["Id"])
+                    c1, c2 = st.columns(2)
+
+                    c1.metric("Age", patient["age"])
+                    c2.metric(
+                        "Conditions",
+                        patient["conditions_count"]
+                    )
+
+                    c1.metric(
+                        "Medications",
+                        patient["medications_count"]
+                    )
+
+                    c2.metric(
+                        "Allergies",
+                        patient["allergies_count"]
+                    )
+
                     st.write(
-                        "Full Name:",
-                        str(patient_data["FIRST"]) + " " +
-                        str(patient_data["LAST"])
-                    )
-                    st.write("Gender:", patient_data["GENDER"])
-                    st.write("Birth Date:", patient_data["BIRTHDATE"])
-
-                    st.info(
-                        "Patient record retrieved. "
-                        "Risk prediction is a separate module."
+                        "Patient ID:",
+                        patient["Id"]
                     )
 
-                else:
-                    st.error("Patient ID not found.")
+                    st.write(
+                        "Birth Date:",
+                        str(patient["BIRTHDATE"])
+                    )
 
-            except SQLAlchemyError as e:
-                st.error("Database connection or query failed.")
-                st.code(str(e))
+                    st.write(
+                        "Encounters:",
+                        patient["encounters_count"]
+                    )
+
+                    st.divider()
+                    st.subheader("🧠 AI Risk Prediction")
+
+                    with st.spinner("Running the demo risk model..."):
+                        prediction = predict_risk_for_patient(
+                            selected_id
+                        )
+
+                    if prediction is None:
+                        st.error(
+                            "Prediction unavailable. Check model file "
+                            "and database connection."
+                        )
+
+                    else:
+                        st.metric(
+                            "Risk Score",
+                            f'{prediction["risk_percentage"]}%'
+                        )
+
+                        st.subheader(
+                            f'Risk Category: {prediction["risk_level"]}'
+                        )
+
+                        st.write("Model explanation:")
+
+                        for reason in prediction["explanation"]:
+                            st.write(f"• {reason}")
+
+                        st.caption(
+                            "Research/demo model output only. "
+                            "Not clinically validated."
+                        )
+
+    except Exception as e:
+        st.error("Unable to load patient records.")
+        st.code(str(e))
 
 
 # ---------------- RISK PREDICTION ----------------
