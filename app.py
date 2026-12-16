@@ -131,31 +131,69 @@ if page == "Dashboard":
 
 # ---------------- PATIENT RECORDS ----------------
 
+
 elif page == "Patient Records":
 
+    from sqlalchemy import text
+    from sqlalchemy.exc import SQLAlchemyError
+    from database import engine
+
     st.header("👥 Patient Records")
-    st.write("Search for a patient using their Patient ID.")
+    st.write("Search patient using the Synthea Patient ID.")
 
-    with st.form("patient_search"):
-        patient_id = st.text_input(
-            "Patient ID",
-            placeholder="Enter Patient ID, e.g. P1000"
-        )
-        search = st.form_submit_button("Search Patient")
-
-    if search:
-        if patient_id.strip():
-            st.warning(
-                "Patient search interface is ready. "
-                "Database retrieval still needs to be connected."
-            )
-        else:
-            st.error("Please enter a Patient ID.")
-
-    st.info(
-        "Patient records will appear here after connecting "
-        "the patient database query."
+    patient_id = st.text_input(
+        "Patient ID",
+        placeholder="Enter full UUID Patient ID"
     )
+
+    if st.button("🔍 Search Patient"):
+
+        if not patient_id.strip():
+            st.warning("Please enter a Patient ID.")
+
+        else:
+            query = text("""
+                SELECT "Id", "FIRST", "LAST", "GENDER", "BIRTHDATE"
+                FROM synthea_patients
+                WHERE "Id" = :patient_id
+            """)
+
+            try:
+                with engine.connect() as conn:
+                    result = conn.execute(
+                        query,
+                        {"patient_id": patient_id.strip()}
+                    )
+                    patient = result.fetchone()
+
+                if patient:
+                    patient_data = dict(patient._mapping)
+
+                    st.success("Patient found successfully!")
+
+                    st.subheader("Patient Information")
+
+                    st.write("Patient ID:", patient_data["Id"])
+                    st.write(
+                        "Full Name:",
+                        str(patient_data["FIRST"]) + " " +
+                        str(patient_data["LAST"])
+                    )
+                    st.write("Gender:", patient_data["GENDER"])
+                    st.write("Birth Date:", patient_data["BIRTHDATE"])
+
+                    st.info(
+                        "Patient record retrieved. "
+                        "Risk prediction is a separate module."
+                    )
+
+                else:
+                    st.error("Patient ID not found.")
+
+            except SQLAlchemyError as e:
+                st.error("Database connection or query failed.")
+                st.code(str(e))
+
 
 # ---------------- RISK PREDICTION ----------------
 
